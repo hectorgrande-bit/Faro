@@ -181,3 +181,110 @@ Son nombres o comportamientos que alguien (persona o agente) usaría mal si se g
 - **`loading` también desactiva el botón**: no hace falta añadir `disabled`. Mientras carga, el icono se sustituye por el círculo que gira.
 - **`interactive` en Card solo cambia el aspecto**: no convierte la tarjeta en algo que se pueda pulsar con el teclado ni le da el papel de botón o enlace. Eso hay que añadirlo aparte (`onClick`, `role`, `tabIndex`…).
 - **El identificador del mensaje de Input termina en `-mensaje`**, en español (por ejemplo, `campo-mensaje`). Es relevante si se buscan elementos por su identificador en pruebas.
+
+---
+
+## 5. Prueba sin reglas
+
+Revisión de `src/screens/antes.tsx`, la pantalla de asistente, en `main` en el commit `8c8f286`. Se pidió «usando los componentes del proyecto», sin ninguna regla más. Esta sección recoge dónde la pantalla se salió de los componentes de Faro. La pantalla no se ha cambiado.
+
+Resumen: la pantalla usa los cuatro componentes (`Button`, `Input`, `Card` y `Badge`), pero todo lo que no encaja en ellos se resolvió escribiendo clases de Tailwind directamente en la pantalla. Así aparecieron **colores que no usa ningún componente**, **piezas reconstruidas a mano** que deberían ser componentes y **nombres que no siguen los de Faro**.
+
+### 5.1 Valores escritos a mano
+
+No hay colores hexadecimales ni valores entre corchetes. Pero cada color, espacio, tamaño de texto y tamaño de icono está decidido en la propia pantalla.
+
+#### Colores
+
+| Archivo | Línea | Valor | Para qué | Problema |
+|---|---|---|---|---|
+| `src/screens/antes.tsx` | 34 | `bg-violet-100`, `text-violet-800` | Círculo del icono del estado vacío | `violet-100` no lo usa ningún componente: es un tono nuevo del violeta |
+| `src/screens/antes.tsx` | 39 | `text-gray-500` | Texto secundario del estado vacío | Repite a mano el gris de la ayuda de `Input` |
+| `src/screens/antes.tsx` | 63 | `bg-gray-100`, `text-gray-600` · `bg-violet-100`, `text-violet-800` | Avatar del usuario · avatar del asistente | `gray-600` y `violet-100` no los usa ningún componente |
+| `src/screens/antes.tsx` | 118 | `border-gray-200` | Línea bajo la cabecera | Copia el gris del borde de `Card outlined`, pero como `border` en lugar de `ring` |
+| `src/screens/antes.tsx` | 120 | `text-violet-800` | Icono de la cabecera | Violeta de marca escrito a mano |
+| `src/screens/antes.tsx` | 146 | `text-gray-500` | Texto «El asistente está escribiendo…» | Repite a mano el gris secundario |
+| `src/screens/antes.tsx` | 157 | `border-gray-200`, `bg-white` | Línea y fondo de la barra para escribir | Igual que la línea 118 |
+
+#### Espacios y medidas
+
+| Archivo | Línea | Valor | Para qué | Problema |
+|---|---|---|---|---|
+| `src/screens/antes.tsx` | 33 | `gap-6`, `px-4`, `py-12` | Márgenes del estado vacío | Ninguna regla de espaciado para pantallas |
+| `src/screens/antes.tsx` | 34 | `size-14`, `rounded-full` | Círculo del icono del estado vacío | Tamaño inventado (56 px). Ningún componente lo usa |
+| `src/screens/antes.tsx` | 37, 43 | `max-w-sm`, `max-w-md`, `gap-2` | Ancho del texto y de las sugerencias | Dos anchos máximos distintos en el mismo bloque |
+| `src/screens/antes.tsx` | 59 | `gap-2` | Separación avatar–mensaje | — |
+| `src/screens/antes.tsx` | 62 | `size-8`, `rounded-full` | Avatar | Tamaño inventado (32 px) |
+| `src/screens/antes.tsx` | 71 | `max-w-4/5`, `text-sm` | Ancho y texto del mensaje | Sobrescribe el tamaño de texto de `Card` desde fuera, con `className` |
+| `src/screens/antes.tsx` | 117 | `max-w-3xl` | Ancho de la pantalla | Ninguna regla de ancho para pantallas |
+| `src/screens/antes.tsx` | 118 | `gap-3`, `px-4`, `py-3` | Márgenes de la cabecera | — |
+| `src/screens/antes.tsx` | 141 | `gap-4`, `px-4`, `py-6` | Márgenes del historial | — |
+| `src/screens/antes.tsx` | 146 | `pl-10` | Sangría del texto «escribiendo» | Número mágico: es el avatar (`size-8`) más la separación (`gap-2`). Si cambia uno de los dos, se descuadra |
+| `src/screens/antes.tsx` | 157 | `gap-2`, `px-4`, `py-3` | Márgenes de la barra para escribir | — |
+
+Hay tres márgenes verticales distintos (`py-3`, `py-6` y `py-12`) y el mismo `px-4` repetido en cinco sitios (líneas 33, 118, 141 y 157 de la pantalla, y línea 48 de `App.tsx`): no hay un margen de pantalla compartido.
+
+#### Texto
+
+| Archivo | Línea | Valor | Para qué | Problema |
+|---|---|---|---|---|
+| `src/screens/antes.tsx` | 38 | `text-lg`, `font-semibold` | Título del estado vacío | No hay ningún componente de títulos. Se repite en la línea 121 |
+| `src/screens/antes.tsx` | 121 | `text-lg`, `font-semibold` | Título «Asistente» | El título principal de la pantalla y el del estado vacío tienen el mismo tamaño |
+| `src/screens/antes.tsx` | 39, 146 | `text-sm` | Textos secundarios | — |
+
+#### Iconos
+
+| Archivo | Línea | Valor | Para qué | Problema |
+|---|---|---|---|---|
+| `src/screens/antes.tsx` | 35 | `size={28}`, `stroke={1.75}` | Icono del estado vacío | 28 px no existe en ningún componente (usan 12, 14, 16, 18 y 20) |
+| `src/screens/antes.tsx` | 66 | `size={18}`, `stroke={1.75}` | Icono del avatar | Grosor `1.75`, como `Input`, pero `Button` y `Badge` usan `2` |
+| `src/screens/antes.tsx` | 120 | `size={24}`, `stroke={1.75}` | Icono de la cabecera | 24 px tampoco existe en ningún componente |
+
+#### Fuera de la pantalla: el menú de la app
+
+El menú que se añadió en `src/App.tsx` en la misma tarea también tiene valores a mano:
+
+| Archivo | Línea | Valor | Problema |
+|---|---|---|---|
+| `src/App.tsx` | 47 | `border-gray-200`, `bg-white` | Mismo borde copiado que en la pantalla |
+| `src/App.tsx` | 58 | `rounded-full`, `px-3`, `py-1.5`, `text-sm`, `font-medium` | Medidas de botón copiadas (ver 5.2) |
+| `src/App.tsx` | 61 | `bg-violet-100`, `text-violet-900` | Otro tono más del violeta para la opción activa |
+| `src/App.tsx` | 62 | `text-gray-600`, `hover:bg-gray-100`, `hover:text-gray-900` | Grises copiados de `Button ghost` |
+
+### 5.2 Componentes copiados en vez de usados
+
+Piezas que se rehicieron a mano con clases de Tailwind, en lugar de salir de un componente de Faro. En unos casos existe el componente y no se usó; en otros, el componente no existe y la pantalla se lo inventó.
+
+| Archivo | Líneas | Qué se copió | Qué debería ser |
+|---|---|---|---|
+| `src/App.tsx` | 57–63 | Los enlaces del menú copian el aspecto de `Button` (`rounded-full`, foco `outline-violet-800`, grises de `ghost`), pero escritos a mano sobre un `<a>` | `Button` no puede comportarse como un enlace. Falta esa opción, o un componente de navegación con pestañas |
+| `src/screens/antes.tsx` | 60–67 | Avatar redondo con icono, hecho a mano | Un componente `Avatar` (no existe) |
+| `src/screens/antes.tsx` | 34–36 | Círculo de color con icono dentro: el mismo patrón que el avatar, pero con otro tamaño y otro tamaño de icono | Ese mismo `Avatar`, o un `IconCircle`. Hay **dos copias distintas** del mismo patrón en el mismo archivo |
+| `src/screens/antes.tsx` | 31–52 | Estado vacío completo: icono, título, texto y acciones | Un componente `EmptyState` (no existe) |
+| `src/screens/antes.tsx` | 145–149 | Indicador «El asistente está escribiendo…», solo con texto | `Button` ya tiene un indicador de carga (`IconLoader2` girando) que no se puede usar fuera del botón. Falta un componente `Spinner` o `Loader` |
+| `src/screens/antes.tsx` | 118, 157 | Líneas separadoras (`border-b`/`border-t border-gray-200`) | Un componente `Divider`, o la regla de que las secciones se separan con `Card` |
+| `src/screens/antes.tsx` | 118–135 | Cabecera con icono, título, etiqueta y acción | Un componente de cabecera de pantalla (no existe) |
+| `src/screens/antes.tsx` | 68–75 | Burbuja de mensaje hecha con `Card`, cambiando su ancho y su tamaño de texto desde fuera | Un componente `Message` o `ChatBubble`. `Card` no está pensada para esto |
+
+### 5.3 Nombres distintos de los de mis componentes
+
+| Archivo | Línea | Nombre en la pantalla | Nombre en los componentes | Por qué es un problema |
+|---|---|---|---|---|
+| `src/screens/antes.tsx` | 56 | `const Avatar = …IconUser…` | — | Se llama `Avatar` pero es un icono. Chocará con un futuro componente `Avatar` y confunde al leer |
+| `src/screens/antes.tsx` | 69 | `variant={esUsuario ? 'filled' : 'outlined'}` | `variant` de `Card` describe el aspecto | Se usan `filled` y `outlined` para decir «mensaje mío» o «mensaje del asistente». El significado no está en ningún nombre |
+| `src/screens/antes.tsx` | 83 | `pensando` | `loading` (Button) | El mismo concepto, «está cargando», con otro nombre y en otro idioma |
+| `src/screens/antes.tsx` | 31, 139 | `alElegir` | `onClick` (Button) y el `on…` habitual de React | Los componentes siguen la convención `on…` en inglés; la pantalla inventa `al…` en español |
+| `src/screens/antes.tsx` | 17 | `autor: 'usuario' \| 'asistente'` | Los valores de los componentes van en inglés (`primary`, `ghost`…) | Mezcla de idiomas en los valores |
+| `src/screens/antes.tsx` | 122 | `<Badge color="violet">` | `<Button variant="primary">` | El color de marca se llama `violet` en un sitio y `primary` en otro, porque así lo definen los componentes (ver sección 4) |
+| `src/screens/antes.tsx` | 31, 54, 80 | `EstadoVacio`, `Burbuja`, `Antes` | `Button`, `Input`, `Card`, `Badge` | Los componentes tienen nombres en inglés; las piezas de la pantalla, en español |
+| `src/screens/antes.tsx` | — | El archivo se llama `antes.tsx`, en minúsculas | `Button.tsx`, `Card.tsx`… empiezan por mayúscula | Es así a propósito, porque el nombre del archivo es la dirección (`#/antes`), pero no sigue la forma de nombrar del resto de archivos |
+
+### Qué enseña esta prueba
+
+Sin reglas, la pantalla cumple lo pedido, pero cada decisión que los componentes no cubren se toma en el momento y se escribe a mano:
+
+- **Faltan tokens**: colores con significado (`primary`, el texto secundario, el borde), una escala de espacios para pantallas y unos tamaños de icono fijos.
+- **Faltan componentes**: `Avatar`, `EmptyState`, un indicador de carga, un separador, una cabecera de pantalla, una burbuja de mensaje y un enlace con aspecto de botón.
+- **Falta una convención de nombres**: en qué idioma se nombran las cosas y cómo se llaman las acciones (`on…`).
+
+Con eso definido, una segunda versión de esta pantalla (por ejemplo, `src/screens/despues.tsx`) debería poder hacerse sin escribir ningún color a mano.
