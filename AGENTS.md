@@ -38,6 +38,18 @@ Los puertos son fijos: si el 6001 o el 6006 están ocupados, el comando da un er
 - `src/stories/Status.mdx`: la página Status de Storybook. Solo lee `docs/componentes.md` y lo pinta; no escribas la tabla aquí.
 - `.storybook/`: la configuración de Storybook.
 
+## Decisiones
+
+Las decisiones del design system viven en `docs/adr/`, una por archivo (los ADR, registros de decisión).
+
+- **Léelas antes de proponer cualquier cambio** que afecte al alcance de Faro o a sus principios.
+- **Nunca las contradigas sin escribir un ADR nuevo.** Si un cambio va en contra de una decisión, primero se propone un ADR nuevo que la sustituya, y el ADR antiguo no se reescribe.
+- **Cada ADR nuevo se apunta en esta lista en la misma PR** en la que se crea.
+
+| ADR | Qué decide | Estado |
+|---|---|---|
+| [ADR-001 · Alcance y principios](docs/adr/001-alcance.md) | Alcance de Faro (solo web, una marca, modo claro, `violet-800` como color de marca, WCAG 2.2 AA), tokens en dos niveles y los cinco principios comprobables | Aceptado |
+
 ## Cómo trabajamos
 
 - **Idioma**: todo en español (conversación, commits, PR, documentación y comentarios).
