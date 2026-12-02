@@ -53,27 +53,55 @@ Así, cambiar el color de marca será cambiar una sola línea, y cada color tend
 
 ### Principios
 
-Cada principio tiene una forma de comprobar si se cumple, para que no dependa de la opinión de nadie.
+Cada principio se puede comprobar de una de dos formas: **revisando el código** o **mirándolo en Storybook**. Así, saber si se cumple no depende de la opinión de nadie.
 
 **1. Todo valor visual sale de un token semántico.**
 Colores, tamaños de texto, radios, sombras y tamaños de icono se toman siempre de un token semántico. Nunca se usan la paleta de Tailwind ni valores escritos a mano. Los espacios usan solo la escala de Tailwind (pasos de 4 px), nunca valores inventados.
-- *Cómo se comprueba:* en `src/components/` y `src/screens/` no aparece ninguna clase de la paleta de Tailwind (`violet-800`, `gray-500`, `red-700`…), ningún color hexadecimal (`#…`), ningún valor entre corchetes (`[…]`) ni ningún número suelto como tamaño de icono. Los colores de la paleta solo aparecen en el archivo donde se definen los tokens.
 
-**2. Las pantallas solo combinan componentes y colocan.**
-Una pantalla se construye con los componentes de Faro. Las únicas clases de Tailwind permitidas en una pantalla son las **de colocación**: distribución en filas, columnas y rejillas, separación entre bloques, márgenes, anchos y altos. Nunca colores, tipografía, bordes, radios ni sombras. Si una pantalla necesita una pieza que no existe, **se avisa antes de construirla** y se decide si debe ser un componente.
-- *Cómo se comprueba:* en `src/screens/` no hay clases de color (`bg-`, `text-` de color, `border-` de color, `ring-`), de tipografía (`text-sm`, `font-semibold`…), de radio (`rounded-`) ni de sombra (`shadow-`). Cada PR que añade una pieza nueva enlaza la conversación en la que se decidió.
+**2. Las pantallas no tienen estilo propio: solo combinan componentes y los colocan.**
+Una pantalla se construye con los componentes de `src/components/`. Las únicas clases de Tailwind permitidas en `src/screens/` son estas, las **de colocación**:
+- distribución: `flex`, `grid`, `flex-col`, `flex-row`, `flex-1`, `grid-cols-*`, `items-*`, `justify-*`, `shrink-0`;
+- separación y márgenes: `gap-*`, `p*-*`, `m*-*`, `space-*`;
+- ancho y alto del bloque: `w-full`, `h-full`, `min-h-0`, `max-w-*`, `mx-auto`;
+- desplazamiento: `overflow-*`.
 
-**3. El código se nombra en inglés y la documentación se escribe en español.**
-Componentes, opciones (*props*), variantes, tipos y funciones van en inglés. Las acciones se nombran `on…` (`onSelect`, `onSend`). La misma idea se llama igual en todos los componentes: `variant` para el estilo, `size` para el tamaño, `icon` para el icono, `loading` para «cargando» y `disabled` para «desactivado». La documentación, los comentarios, los commits y las PR se escriben en español.
-- *Cómo se comprueba:* ningún componente, opción o variante tiene un nombre en español, y ninguna opción repite con otro nombre una idea que ya tiene nombre en otro componente (por ejemplo, `color` en lugar de `variant`).
+Cualquier otra clase, por ejemplo de color, tipografía, borde, radio, sombra o tamaño fijo como `size-8`, solo puede estar dentro de un componente. Si una pantalla necesita una pieza que no existe, primero se crea como componente, con su historia.
 
-**4. Todo cumple WCAG 2.2 AA.**
-El texto tiene un contraste de al menos 4,5:1 (3:1 si es grande), y los bordes, iconos y controles de al menos 3:1. Todo lo que se puede pulsar se puede usar también con el teclado, y el foco se ve siempre. Cada campo tiene un nombre que lee el lector de pantalla.
-- *Cómo se comprueba:* cada PR que crea o cambia un componente o una pantalla pasa la lista de revisión de accesibilidad: recorrer con el tabulador, comprobar el contraste, ampliar al 200 % y escuchar con un lector de pantalla. Los tokens de color se eligen con su contraste ya comprobado.
+**3. El código se nombra en inglés, con un vocabulario único de opciones.**
+Componentes, opciones (*props*), variantes, tipos y funciones van en inglés. La documentación, los comentarios, los commits y las PR, en español. Cuando un componente tiene una de estas ideas, la llama siempre igual:
+
+| Idea | Nombre obligatorio |
+|---|---|
+| Estilo | `variant` |
+| Tamaño | `size` |
+| Icono | `icon` |
+| Lado del icono | `iconPosition` |
+| Cargando | `loading` |
+| Desactivado | `disabled` |
+| Acción o evento | `on` + verbo en inglés (`onSelect`, `onSend`) |
+
+**4. Contraste, teclado, foco y nombres cumplen WCAG 2.2 AA.**
+- **Contraste**: cada pareja de tokens de texto y fondo llega a 4,5:1, y cada borde, icono o control a 3:1 sobre su fondo.
+- **Teclado**: todo lo que se puede pulsar se alcanza con la tecla Tab y se activa con Intro o Espacio.
+- **Foco**: al llegar con el teclado, el elemento muestra un contorno visible.
+- **Nombre**: todo control tiene un nombre para el lector de pantalla (su texto visible, una `label` o un `aria-label`).
 
 **5. Ningún componente existe sin su historia y su fila de estado.**
 Cada componente tiene, en la misma PR, una historia de Storybook con todas sus variantes, tamaños y estados, y una fila en `docs/componentes.md`.
-- *Cómo se comprueba:* cada `src/components/Nombre.tsx` tiene su `Nombre.stories.tsx` y una fila en `docs/componentes.md`. Cada valor de `variant` y de `size` del componente aparece en alguna historia.
+
+#### Cómo se comprueba cada principio
+
+| Principio | Cómo se comprueba | Dónde |
+|---|---|---|
+| 1. Todo valor visual sale de un token | En `src/components/` y `src/screens/` no aparece ninguna clase de la paleta de Tailwind (`violet-800`, `gray-500`…), ningún color hexadecimal (`#…`), ningún valor entre corchetes (`[…]`) ni ningún número suelto como tamaño de icono (`size={18}`). La paleta solo aparece en el archivo donde se definen los tokens | Revisando el código |
+| 2. Las pantallas no tienen estilo propio | Cada clase de Tailwind de `src/screens/` está en la lista de clases de colocación del principio 2. Las pantallas no definen piezas con clases propias: todo lo que se ve sale de un componente de `src/components/` | Revisando el código |
+| 3. Código en inglés y vocabulario único | Ninguna opción, variante ni función tiene un nombre en español. En la tabla de opciones de cada componente en Storybook, el estilo se llama `variant`, el tamaño `size`, etc., según la tabla del principio 3 | Revisando el código y mirándolo en Storybook |
+| 4. Contraste, teclado, foco y nombres (WCAG 2.2 AA) | **Contraste**: el archivo de tokens anota el contraste de cada pareja de texto y fondo, y ninguna baja de 4,5:1 (3:1 en bordes e iconos). **Teclado y foco**: en cada historia, al recorrerla con Tab, cada elemento pulsable recibe un contorno visible y se activa con Intro o Espacio. **Nombre**: en el código, cada `button`, `input` o enlace tiene texto visible, `label` o `aria-label` | Revisando el código (contraste y nombres) y mirándolo en Storybook (teclado y foco) |
+| 5. Historia y fila de estado | Cada `src/components/Nombre.tsx` tiene su `Nombre.stories.tsx` y una fila en `docs/componentes.md`. En Storybook, cada valor de `variant` y de `size` del componente aparece en alguna historia | Revisando el código y mirándolo en Storybook |
+
+### Forma de trabajar
+
+Esto no es un principio, porque no se puede comprobar en el código ni en Storybook, pero también forma parte de la decisión: **antes de construir una pieza nueva, se avisa a Héctor y se decide juntos si tiene que ser un componente.**
 
 ## Consecuencias
 
@@ -88,13 +116,13 @@ Cada componente tiene, en la misma PR, una historia de Storybook con todas sus v
 
 - **Más trabajo al principio**: hay que crear los tokens antes de seguir haciendo pantallas.
 - **Menos libertad en las pantallas**: cualquier pieza nueva pasa por una conversación antes de construirse.
-- **Revisiones más largas**: la lista de accesibilidad se pasa a mano en cada PR mientras no haya una herramienta automática.
+- **Revisiones más largas**: en cada PR que toque un componente hay que recorrer sus historias con el teclado en Storybook, mientras no haya una herramienta automática.
 
 ### Trabajo pendiente para cumplir este ADR
 
 Con lo que hay hoy en el repositorio, ninguno de los cinco principios se cumple del todo. Para cumplirlos hay que:
 
-1. **Crear los tokens semánticos** (color, tipografía, radios, sombras y tamaños de icono) en Tailwind, con `primary` apuntando a `violet-800`.
+1. **Crear los tokens semánticos** (color, tipografía, radios, sombras y tamaños de icono) en Tailwind, con `primary` apuntando a `violet-800`, y anotar junto a cada pareja de color de texto y fondo su contraste.
 2. **Pasar los cuatro componentes a tokens**, sin colores de la paleta escritos dentro.
 3. **Unificar los nombres**: por ejemplo, `color` de `Badge` pasa a `variant`, y se revisa `padding` de `Card`.
 4. **Arreglar los fallos de accesibilidad conocidos**:
